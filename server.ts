@@ -1,4 +1,5 @@
 import "dotenv/config";
+import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import express, {
@@ -7,20 +8,24 @@ import express, {
   type Response,
 } from "express";
 import multer from "multer";
-import { analyzeMessage } from "./server/engine/analyzer.js";
-import { analyzeUrl } from "./server/engine/urlAnalyzer.js";
+import { analyzeMessage } from "./server/engine/analyzer.ts";
+import { analyzeUrl } from "./server/engine/urlAnalyzer.ts";
 import {
   analyzeWithAi,
   type AiGenerateOptions,
-} from "./server/engine/aiAnalyzer.js";
+} from "./server/engine/aiAnalyzer.ts";
 import {
   extractTextAndAnalyzeImage,
   MAX_IMAGE_SIZE_BYTES,
-} from "./server/engine/ocrAnalyzer.js";
+  validateImageBuffer,
+} from "./server/engine/ocrAnalyzer.ts";
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-const frontendDir = path.resolve(__dirname, "frontend");
+const currentFilename =
+  typeof import.meta?.url === "string" && import.meta.url
+    ? fileURLToPath(import.meta.url)
+    : path.resolve(process.cwd(), "server.ts");
+const currentDirname = path.dirname(currentFilename);
+const frontendDir = path.resolve(currentDirname, "frontend");
 
 interface RateLimitBucket {
   count: number;
@@ -140,7 +145,9 @@ export function createApp(options: CreateAppOptions = {}) {
     },
   });
 
-  app.get("/api/health", (_req: Request, res: Response) => {
+  const apiRouter = express.Router();
+
+  apiRouter.get("/health", (_req: Request, res: Response) => {
     res.json({
       ok: true,
       project: "SANAD AI",
@@ -153,7 +160,7 @@ export function createApp(options: CreateAppOptions = {}) {
     });
   });
 
-  app.post("/api/analyze", generalLimiter, (req: Request, res: Response) => {
+  apiRouter.post("/analyze", generalLimiter, (req: Request, res: Response) => {
     const data = req.body;
 
     if (!data || typeof data !== "object" || Array.isArray(data)) {
@@ -187,7 +194,7 @@ export function createApp(options: CreateAppOptions = {}) {
     });
   });
 
-  app.post("/api/analyze-url", generalLimiter, (req: Request, res: Response) => {
+  apiRouter.post("/analyze-url", generalLimiter, (req: Request, res: Response) => {
     const data = req.body;
 
     if (!data || typeof data !== "object" || Array.isArray(data)) {
@@ -221,7 +228,7 @@ export function createApp(options: CreateAppOptions = {}) {
     });
   });
 
-  app.post("/api/ai-analyze", heavyLimiter, async (req: Request, res: Response) => {
+  apiRouter.post("/ai-analyze", heavyLimiter, async (req: Request, res: Response) => {
     const data = req.body;
 
     if (!data || typeof data !== "object" || Array.isArray(data)) {
@@ -282,7 +289,7 @@ export function createApp(options: CreateAppOptions = {}) {
     });
   });
 
-  app.post("/api/analyze-image", heavyLimiter, (req: Request, res: Response) => {
+  apiRouter.post("/analyze-image", heavyLimiter, (req: Request, res: Response) => {
     upload.single("image")(req, res, async (uploadErr: unknown) => {
       if (uploadErr) {
         if (uploadErr instanceof multer.MulterError) {
@@ -327,11 +334,11 @@ export function createApp(options: CreateAppOptions = {}) {
         return;
       }
 
-      const ocrResult = await extractTextAndAnalyzeImage(req.file.buffer);
-      if (!ocrResult.success) {
+      const validation = validateImageBuffer(req.file.buffer);
+      if (!validation.ok) {
         res.status(400).json({
           success: false,
-          error: ocrResult.error,
+          error: validation.error,
         });
         return;
       }
@@ -341,20 +348,44 @@ export function createApp(options: CreateAppOptions = {}) {
           ? (req.body as Record<string, unknown>).mode
           : "local";
 
+      const isServerless = Boolean(
+        process.env.AWS_LAMBDA_FUNCTION_NAME || process.env.NETLIFY
+      );
+
+      let extractedText = "";
+      let ocrConfidence = 0;
+      let textAnalysis = null;
+
+      // On serverless free-tier (10s limit) in AI mode, prioritize fast Gemini Vision directly
+      if (!(isServerless && mode === "ai")) {
+        const ocrResult = await extractTextAndAnalyzeImage(req.file.buffer);
+        if (ocrResult.success) {
+          extractedText = ocrResult.extracted_text;
+          ocrConfidence = ocrResult.ocr_confidence;
+          textAnalysis = ocrResult.text_analysis;
+        } else if (mode !== "ai") {
+          res.status(400).json({
+            success: false,
+            error: ocrResult.error,
+          });
+          return;
+        }
+      }
+
       let aiAnalysis: Record<string, unknown> | null = null;
       let aiWarning: string | null = null;
 
       if (mode === "ai") {
         const aiRes = await analyzeWithAi(
-          ocrResult.extracted_text || "فحص لقطة الشاشة المرفقة",
+          extractedText || "فحص لقطة الشاشة المرفقة واستخراج أي نص مشبوه فيها",
           "image",
           {
             ...options.aiOptions,
             image: {
               buffer: req.file.buffer,
-              mimeType: ocrResult.image_info.mime_type,
+              mimeType: validation.mimeType,
             },
-            extractedText: ocrResult.extracted_text,
+            extractedText,
           }
         );
 
@@ -372,10 +403,13 @@ export function createApp(options: CreateAppOptions = {}) {
         success: true,
         project: "SANAD AI",
         analysis: {
-          extracted_text: ocrResult.extracted_text,
-          ocr_confidence: ocrResult.ocr_confidence,
-          image_info: ocrResult.image_info,
-          text_analysis: ocrResult.text_analysis,
+          extracted_text: extractedText,
+          ocr_confidence: ocrConfidence,
+          image_info: {
+            mime_type: validation.mimeType,
+            size_bytes: validation.sizeBytes,
+          },
+          text_analysis: textAnalysis,
           ai_analysis: aiAnalysis,
           ai_warning: aiWarning,
         },
@@ -383,12 +417,14 @@ export function createApp(options: CreateAppOptions = {}) {
     });
   });
 
-  app.use("/api", (_req: Request, res: Response) => {
+  apiRouter.use((_req: Request, res: Response) => {
     res.status(404).json({
       success: false,
       error: "مسار API المطلوب غير موجود",
     });
   });
+
+  app.use(["/api", "/.netlify/functions/api"], apiRouter);
 
   app.use(express.static(frontendDir));
 
@@ -398,7 +434,10 @@ export function createApp(options: CreateAppOptions = {}) {
 
   app.use((err: unknown, req: Request, res: Response, _next: NextFunction) => {
     console.error("Unhandled server error:", err instanceof Error ? err.message : String(err));
-    if (req.path.startsWith("/api")) {
+    if (
+      req.path.startsWith("/api") ||
+      req.path.startsWith("/.netlify/functions/api")
+    ) {
       res.status(500).json({
         success: false,
         error: "حدث خطأ غير متوقع في الخادم",
@@ -411,9 +450,15 @@ export function createApp(options: CreateAppOptions = {}) {
   return app;
 }
 
-const isMainEntry =
-  typeof process.argv[1] === "string" &&
-  path.resolve(process.argv[1]) === __filename;
+let isMainEntry = false;
+if (typeof process.argv[1] === "string" && typeof import.meta?.url === "string" && import.meta.url) {
+  try {
+    isMainEntry =
+      fs.realpathSync(process.argv[1]) === fs.realpathSync(currentFilename);
+  } catch {
+    isMainEntry = path.resolve(process.argv[1]) === currentFilename;
+  }
+}
 
 if (isMainEntry) {
   const app = createApp();

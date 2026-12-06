@@ -1,4 +1,4 @@
-import { analyzeUrl } from "./urlAnalyzer.js";
+import { analyzeUrl } from "./urlAnalyzer.ts";
 
 export interface IndicatorDetail {
   category: string;

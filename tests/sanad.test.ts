@@ -4,16 +4,16 @@ import fs from "node:fs";
 import path from "node:path";
 import zlib from "node:zlib";
 import type { AddressInfo } from "node:net";
-import { analyzeMessage } from "../server/engine/analyzer.js";
-import { analyzeUrl } from "../server/engine/urlAnalyzer.js";
+import { analyzeMessage } from "../server/engine/analyzer.ts";
+import { analyzeUrl } from "../server/engine/urlAnalyzer.ts";
 import {
   detectImageMimeFromMagicBytes,
   extractTextAndAnalyzeImage,
   MAX_IMAGE_SIZE_BYTES,
   terminateOcrWorker,
-} from "../server/engine/ocrAnalyzer.js";
-import { analyzeWithAi } from "../server/engine/aiAnalyzer.js";
-import { createApp } from "../server.js";
+} from "../server/engine/ocrAnalyzer.ts";
+import { analyzeWithAi } from "../server/engine/aiAnalyzer.ts";
+import { createApp } from "../server.ts";
 
 /**
  * Pure-Node PNG generator using a 5x7 bitmap font so OCR tests run with a real PNG buffer
@@ -392,9 +392,40 @@ test("HTTP API endpoints handle valid, invalid, image upload, and AI fallback", 
       body: badForm,
     });
     assert.equal(badImgRes.status, 400);
+
+    // Netlify Functions rewrite path compatibility
+    const netlifyRewriteRes = await fetch(`${baseUrl}/.netlify/functions/api/analyze`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message: "أرسل رمز التحقق OTP فوراً" }),
+    });
+    assert.equal(netlifyRewriteRes.status, 200);
   } finally {
     await new Promise<void>((resolve) => server.close(() => resolve()));
   }
+});
+
+test("Netlify serverless handler processes API Gateway events cleanly", async () => {
+  const { handler } = await import("../netlify/functions/api.ts");
+  const response = (await handler(
+    {
+      httpMethod: "GET",
+      path: "/.netlify/functions/api/health",
+      headers: {},
+      queryStringParameters: null,
+      body: null,
+      isBase64Encoded: false,
+      requestContext: {
+        identity: { sourceIp: "127.0.0.1" },
+      },
+    } as never,
+    {} as never
+  )) as { statusCode: number; body: string };
+
+  assert.equal(response.statusCode, 200);
+  const parsed = JSON.parse(response.body) as { ok: boolean; project: string };
+  assert.equal(parsed.ok, true);
+  assert.equal(parsed.project, "SANAD AI");
 });
 
 // 11. Frontend RTL, mobile responsiveness & XSS hygiene checks

@@ -3,9 +3,12 @@ import os from "node:os";
 import path from "node:path";
 import { createRequire } from "node:module";
 import { createWorker, type Worker } from "tesseract.js";
-import { analyzeMessage, type MessageAnalysisResult } from "./analyzer.js";
+import { analyzeMessage, type MessageAnalysisResult } from "./analyzer.ts";
 
-const require = createRequire(import.meta.url);
+const moduleRequire =
+  typeof import.meta?.url === "string" && import.meta.url
+    ? createRequire(import.meta.url)
+    : createRequire(path.resolve(process.cwd(), "package.json"));
 
 export type SupportedImageMime = "image/png" | "image/jpeg" | "image/webp";
 
@@ -77,8 +80,8 @@ function ensureLocalTessdataDir(): string {
   const targetDir = path.join(os.tmpdir(), "sanad-ai-tessdata");
   fs.mkdirSync(targetDir, { recursive: true });
 
-  const araInfo = require("@tesseract.js-data/ara") as { langPath: string };
-  const engInfo = require("@tesseract.js-data/eng") as { langPath: string };
+  const araInfo = moduleRequire("@tesseract.js-data/ara") as { langPath: string };
+  const engInfo = moduleRequire("@tesseract.js-data/eng") as { langPath: string };
 
   const files: Array<{ src: string; dest: string }> = [
     {
@@ -132,19 +135,19 @@ export async function terminateOcrWorker(): Promise<void> {
   }
 }
 
-export async function extractTextAndAnalyzeImage(
+export function validateImageBuffer(
   buffer: Buffer
-): Promise<OcrSuccessResult | OcrErrorResult> {
+): { ok: true; mimeType: SupportedImageMime; sizeBytes: number } | { ok: false; error: string } {
   if (!Buffer.isBuffer(buffer) || buffer.length === 0) {
     return {
-      success: false,
+      ok: false,
       error: "ملف الصورة فارغ أو غير صالح",
     };
   }
 
   if (buffer.length > MAX_IMAGE_SIZE_BYTES) {
     return {
-      success: false,
+      ok: false,
       error: "حجم الصورة يتجاوز الحد المسموح به (5 ميجابايت)",
     };
   }
@@ -152,10 +155,30 @@ export async function extractTextAndAnalyzeImage(
   const detectedMime = detectImageMimeFromMagicBytes(buffer);
   if (!detectedMime) {
     return {
-      success: false,
+      ok: false,
       error: "صيغة الملف غير مدعومة. الصيغ المسموحة فقط: PNG وJPG وJPEG وWEBP",
     };
   }
+
+  return {
+    ok: true,
+    mimeType: detectedMime,
+    sizeBytes: buffer.length,
+  };
+}
+
+export async function extractTextAndAnalyzeImage(
+  buffer: Buffer
+): Promise<OcrSuccessResult | OcrErrorResult> {
+  const validation = validateImageBuffer(buffer);
+  if (!validation.ok) {
+    return {
+      success: false,
+      error: validation.error,
+    };
+  }
+
+  const detectedMime = validation.mimeType;
 
   const runTask = async (): Promise<OcrSuccessResult | OcrErrorResult> => {
     try {

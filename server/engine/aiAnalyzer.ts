@@ -1,5 +1,5 @@
 import { GoogleGenAI, ThinkingLevel } from "@google/genai";
-import type { SupportedImageMime } from "./ocrAnalyzer.js";
+import type { SupportedImageMime } from "./ocrAnalyzer.ts";
 
 const MODEL = "gemini-3.1-flash-lite";
 const AI_TIMEOUT_MS = 18000;

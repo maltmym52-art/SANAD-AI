@@ -116,3 +116,15 @@ npm start
 - `POST /api/analyze-url` — تحليل رابط إلكتروني محلياً دون زيارته (`{ "url": "..." }`).
 - `POST /api/analyze-image` — رفع صورة (`multipart/form-data` بالحقل `image` واختيارياً `mode=local|ai`) لاستخراج النص وتحليله.
 - `POST /api/ai-analyze` — تحليل رسالة أو رابط عبر Gemini (`{ "content": "...", "content_type": "message|url" }`) مع إرجاع `local_fallback` عند تعذر الاتصال.
+
+---
+
+## النشر على Netlify (من GitHub)
+
+تم تجهيز المشروع بملفي `netlify.toml` و`netlify/functions/api.ts` ليعمل كاملاً على Netlify:
+
+1. اربط مستودع GitHub بحسابك في **Netlify** (يقرأ إعدادات `netlify.toml` تلقائياً: مجلد النشر `frontend` وتوجيه `/api/*` إلى الدالة السحابية).
+2. من لوحة Netlify انتقل إلى **Site configuration > Environment variables** وأضف:
+   - `GEMINI_API_KEY` = مفتاح Gemini API الخاص بك.
+3. نفّذ **Trigger deploy** (أعد النشر) لتفعيل المتغير السري، وسيعمل التحليل المحلي والذكي وفحص الصور والروابط مباشرة.
+
