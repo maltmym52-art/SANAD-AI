@@ -1,0 +1,101 @@
+{
+  "version": "1.0.0",
+  "region": "Yemen & Arab Region",
+  "yemen_targeted_entities": [
+    {
+      "name_ar": "بنك الكريمي / إم فلوس",
+      "aliases": ["الكريمي", "بنك الكريمي", "ام فلوس", "kuraimi", "mfloos"],
+      "official_domains": ["kuraimibank.com"]
+    },
+    {
+      "name_ar": "محفظة ون كاش",
+      "aliases": ["ون كاش", "وان كاش", "onecash", "one cash"],
+      "official_domains": ["onecash.ye"]
+    },
+    {
+      "name_ar": "محفظة جيب",
+      "aliases": ["جيب", "محفظة جيب", "jaib"],
+      "official_domains": ["jaib.ye"]
+    },
+    {
+      "name_ar": "محفظة فلوسك",
+      "aliases": ["فلوسك", "محفظة فلوسك", "floosak"],
+      "official_domains": ["floosak.ye"]
+    },
+    {
+      "name_ar": "موبايل موني / كاك بنك",
+      "aliases": ["موبايل موني", "كاك بنك", "mobile money", "cac bank", "cacbank"],
+      "official_domains": ["cacbank.com.ye"]
+    },
+    {
+      "name_ar": "محفظة كاش",
+      "aliases": ["محفظة كاش", "تطبيق كاش", "cash wallet"],
+      "official_domains": ["cash.ye"]
+    },
+    {
+      "name_ar": "شركات الاتصالات والإنترنت في اليمن",
+      "aliases": ["يمن موبايل", "سبأفون", "سبافون", "يمن نت", "عدن نت", "yemen mobile", "yemenmobile", "sabafon", "yemennet", "adennet"],
+      "official_domains": ["yemenmobile.com.ye", "sabafon.com", "yemen.net.ye"]
+    },
+    {
+      "name_ar": "منظمات الإغاثة والمساعدات الإنسانية",
+      "aliases": ["مساعدات إنسانية", "سلة غذائية", "منحة مالية", "تسجيل المساعدات", "برنامج الغذاء", "صندوق الرعاية", "مفوضية اللاجئين"],
+      "official_domains": []
+    }
+  ],
+  "shortener_domains": [
+    "bit.ly",
+    "tinyurl.com",
+    "t.co",
+    "is.gd",
+    "cutt.ly",
+    "rb.gy",
+    "shorturl.at",
+    "goo.gl",
+    "ow.ly",
+    "bit.do",
+    "s.id",
+    "rebrand.ly",
+    "lnkd.in",
+    "tiny.cc",
+    "v.gd",
+    "cli.re",
+    "urlz.fr",
+    "0rz.tw",
+    "q.gs",
+    "adf.ly",
+    "t.ly",
+    "shrtco.de"
+  ],
+  "suspicious_tlds": [
+    "xyz",
+    "top",
+    "click",
+    "tk",
+    "ml",
+    "ga",
+    "cf",
+    "gq",
+    "buzz",
+    "vip",
+    "icu",
+    "work",
+    "cam",
+    "loan",
+    "win",
+    "bid",
+    "support",
+    "quest"
+  ],
+  "protected_global_brands": [
+    { "brand": "paypal", "official": ["paypal.com"] },
+    { "brand": "whatsapp", "official": ["whatsapp.com", "wa.me"] },
+    { "brand": "facebook", "official": ["facebook.com", "fb.com"] },
+    { "brand": "instagram", "official": ["instagram.com"] },
+    { "brand": "google", "official": ["google.com", "accounts.google.com"] },
+    { "brand": "microsoft", "official": ["microsoft.com", "live.com", "outlook.com"] },
+    { "brand": "apple", "official": ["apple.com", "icloud.com"] },
+    { "brand": "binance", "official": ["binance.com"] },
+    { "brand": "telegram", "official": ["telegram.org", "t.me"] }
+  ]
+}

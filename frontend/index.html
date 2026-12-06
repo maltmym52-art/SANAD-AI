@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b1120">
+  <title>سَنَد AI | الحماية الرقمية الذكية</title>
+  <meta name="description" content="مساعدك الذكي لتحليل الرسائل والروابط المشبوهة واكتشاف محاولات الاحتيال الإلكتروني.">
+  <meta property="og:title" content="سَنَد AI | الحماية الرقمية الذكية">
+  <meta property="og:description" content="مساعدك الذكي لتحليل الرسائل والروابط المشبوهة واكتشاف محاولات الاحتيال الإلكتروني.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="#" class="brand-wordmark">
+        <span class="brand-mark" aria-hidden="true">س</span>
+        <span>سَنَد <span class="brand-ai">AI</span></span>
+      </a>
+
+      <nav class="topbar-nav" aria-label="التنقل الرئيسي">
+        <a href="#analyzer" class="nav-link">الفاحص الذكي</a>
+        <a href="#how-it-works" class="nav-link">آلية الفحص</a>
+        <a href="#yemen-threats" class="nav-link">توعية محلية</a>
+        <a href="#history-section" class="nav-link">السجل المحلي</a>
+      </nav>
+
+      <div class="topbar-action">
+        <a href="#analyzer" class="primary-nav-btn" id="jump-analyzer-btn">ابدأ الفحص</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-shell">
+    <section class="hero">
+      <p class="hero-kicker">منصة الفحص الأمني والتوعية الرقمية</p>
+      <h1>لا تثق بكل رسالة أو رابط يصلك، تحقّق أولاً مع سَنَد</h1>
+      <p class="hero-subtitle">
+        افحص الرسائل النصية، والروابط المشبوهة، ولقطات الشاشة قبل الضغط أو التحويل. مصمم لحماية المستخدمين في اليمن والمنطقة العربية من التصيد والاحتيال المالي.
+      </p>
+    </section>
+
+    <section class="analyzer-shell" id="analyzer" aria-labelledby="analyzer-title">
+      <div class="analyzer-header">
+        <div>
+          <h2 id="analyzer-title">لوحة الفحص الأمني</h2>
+          <p>اختر نوع المحتوى وطريقة التحليل المناسبة، ثم أرسل البيانات للفحص.</p>
+        </div>
+        <div class="examples-bar" aria-label="أمثلة تجريبية سريعة">
+          <span class="examples-label">تجربة سريعة:</span>
+          <button type="button" class="example-btn" data-example="scam-yemen">رسالة احتيال مالي</button>
+          <button type="button" class="example-btn" data-example="phish-url">رابط تصيد</button>
+          <button type="button" class="example-btn" data-example="safe-notice">إشعار توعوي سليم</button>
+        </div>
+      </div>
+
+      <div class="tabs-bar" role="tablist" aria-label="نوع المحتوى">
+        <button
+          class="tab-btn active"
+          id="message-tab"
+          type="button"
+          role="tab"
+          aria-selected="true"
+          aria-controls="text-input-panel"
+        >
+          تحليل رسالة نصية
+        </button>
+        <button
+          class="tab-btn"
+          id="url-tab"
+          type="button"
+          role="tab"
+          aria-selected="false"
+          aria-controls="text-input-panel"
+        >
+          تحليل رابط مشبوه
+        </button>
+        <button
+          class="tab-btn"
+          id="image-tab"
+          type="button"
+          role="tab"
+          aria-selected="false"
+          aria-controls="image-input-panel"
+        >
+          تحليل صورة (OCR)
+        </button>
+      </div>
+
+      <div class="modes-grid" role="group" aria-label="وضع التحليل">
+        <button type="button" class="mode-card active" id="local-mode">
+          <span class="mode-title">التحليل السريع (محلي)</span>
+          <span class="mode-desc">يعمل فوراً بدون إنترنت خارجي ويفحص القواعد والمؤشرات محلياً</span>
+        </button>
+        <button type="button" class="mode-card" id="ai-mode">
+          <span class="mode-title">التحليل الذكي (Gemini AI)</span>
+          <span class="mode-desc">تحليل سياقي عميق للنصوص والروابط والصور مع بديل محلي عند التعذر</span>
+        </button>
+      </div>
+
+      <p class="privacy-notice" id="privacy-notice">
+        في الوضع المحلي، لا يتم فتح الروابط أو إرسال بياناتك لأي جهة خارجية. عند اختيار التحليل الذكي، يُرسل المحتوى عبر الخادم إلى خدمة Gemini للتحليل الأمني فقط.
+      </p>
+
+      <div id="text-input-panel">
+        <label for="message" id="input-label" class="field-label">
+          نص الرسالة المشبوهة
+        </label>
+        <textarea
+          id="message"
+          placeholder="الصق نص الرسالة هنا (بالعربية أو الإنجليزية)... مثال: مبروك ربحت جائزة مالية، أرسل رمز التحقق للاستلام."
+          maxlength="10000"
+        ></textarea>
+        <div class="input-meta">
+          <span>تجنب إدخال كلمات مرورك أو رموز التحقق الخاصة بك.</span>
+          <span class="tabular-num" id="char-count">0 / 10000</span>
+        </div>
+      </div>
+
+      <div id="image-input-panel" hidden>
+        <label for="image-file-input" class="field-label">
+          ارفع لقطة شاشة أو صورة مشبوهة (PNG, JPG, JPEG, WEBP — بحد أقصى 5 ميجابايت)
+        </label>
+
+        <div class="dropzone" id="image-dropzone" tabindex="0" role="button" aria-label="اضغط لاختيار صورة أو اسحبها هنا">
+          <input
+            type="file"
+            id="image-file-input"
+            accept="image/png,image/jpeg,image/webp"
+            hidden
+          >
+          <div class="dropzone-prompt" id="dropzone-prompt">
+            <svg class="dropzone-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
+            </svg>
+            <p class="dropzone-title">اسحب الصورة إلى هنا أو اضغط لاختيار ملف من جهازك</p>
+            <p class="dropzone-hint">يمكنك أيضاً لصق لقطة شاشة مباشرة عبر Ctrl+V · يدعم العربية والإنجليزية</p>
+          </div>
+
+          <div class="image-preview-wrap" id="image-preview-wrap" hidden>
+            <img id="image-preview" alt="معاينة الصورة المرفوعة">
+            <div class="image-preview-meta">
+              <span id="image-file-name"></span>
+              <span id="image-file-size" class="tabular-num"></span>
+              <button type="button" class="text-danger-btn" id="clear-image-btn">إزالة الصورة</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="submit-row">
+        <button id="analyze-btn" class="analyze-btn" type="button">
+          تحليل المحتوى الآن
+        </button>
+      </div>
+
+      <div id="loading-state" class="loading-panel" hidden aria-live="polite">
+        <div class="spinner" aria-hidden="true"></div>
+        <div class="loading-copy">
+          <p id="loading-title">جارٍ إجراء الفحص الأمني...</p>
+          <p id="loading-subtitle">يتم فحص المؤشرات والأنماط المشبوهة بأمان.</p>
+        </div>
+      </div>
+
+      <div id="error-banner" class="error-panel" role="alert" hidden></div>
+
+      <div id="result" class="result-panel" hidden aria-live="polite"></div>
+    </section>
+
+    <section class="section-block" id="how-it-works">
+      <div class="section-heading">
+        <h2>كيف يحميك سَنَد AI؟</h2>
+        <p>ثلاث طبقات متكاملة تجمع بين التحليل المحلي الفوري وقراءة الصور والذكاء الاصطناعي.</p>
+      </div>
+
+      <div class="bento-grid">
+        <article class="info-card">
+          <span class="card-index tabular-num">01</span>
+          <h3>تحليل الرسائل والمؤشرات النفسية</h3>
+          <p>يرصد طلبات رموز التحقق (OTP)، والضغط النفسي والاستعجال، والروابط المرفقة، ورسائل الجوائز الوهمية بالعربية والإنجليزية مع تقليل التنبيهات الكاذبة.</p>
+        </article>
+
+        <article class="info-card">
+          <span class="card-index tabular-num">02</span>
+          <h3>فحص بنية الروابط دون فتحها</h3>
+          <p>يفحص النطاقات المتشابهة، والروابط المختصرة، وعناوين IP المباشرة، والاتصال غير المشفر HTTP، وأحرف Punycode دون إرسال أي طلب شبكي للموقع المشبوه.</p>
+        </article>
+
+        <article class="info-card">
+          <span class="card-index tabular-num">03</span>
+          <h3>استخراج النصوص من الصور (OCR)</h3>
+          <p>يحول لقطات شاشة المحادثات أو إيصالات التحويل المشبوهة إلى نص قابل للتحليل تلقائياً، مع دعم الفحص البصري المتقدم عند تفعيل وضع الذكاء الاصطناعي.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section-block" id="yemen-threats">
+      <div class="section-heading">
+        <h2>أبرز أساليب الاحتيال المستهدفة في اليمن</h2>
+        <p>تعرّف على الحيل الأكثر انتشاراً لتتمكن من تمييزها مبكراً قبل الوقوع ضحية لها.</p>
+      </div>
+
+      <div class="awareness-grid">
+        <article class="awareness-card">
+          <h3>انتحال المحافظ والبنوك المحلية</h3>
+          <p>رسائل تدّعي تجميد حسابك في الكريمي أو ون كاش أو جيب أو فلوسك أو كاك بنك، وتطلب رمز التحقق أو الدخول عبر رابط مزيف لإعادة التفعيل.</p>
+        </article>
+        <article class="awareness-card">
+          <h3>روابط المساعدات والسلال الغذائية</h3>
+          <p>إعلانات منتشرة عبر مجموعات واتساب تدّعي التسجيل لمنح مالية أو إغاثة إنسانية، ثم تطلب بيانات الهوية أو مشاركة الرابط أو دفع رسوم تسجيل.</p>
+        </article>
+        <article class="awareness-card">
+          <h3>جوائز شركات الاتصالات والباقات المجانية</h3>
+          <p>عروض وهمية لربح رصيد أو جيجا مجانية من يمن موبايل أو سبأفون، وتستدرج الضحية لإدخال رقم الهاتف وكود التفعيل للسيطرة على الحساب.</p>
+        </article>
+        <article class="awareness-card">
+          <h3>اختطاف حسابات واتساب</h3>
+          <p>محتال يتواصل معك متظاهراً بأنه قريب أو موظف دعم، ويطلب رمز التفعيل المكون من 6 أرقام الذي وصلك بالخطأ؛ مشاركته تمنحه حسابك فوراً.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section-block" id="history-section">
+      <div class="history-header">
+        <div>
+          <h2>سجل الفحوصات المحلية</h2>
+          <p>يُحفظ هذا السجل محلياً في متصفحك فقط وتُخفى فيه الأرقام الطويلة لحماية خصوصيتك.</p>
+        </div>
+        <button type="button" class="secondary-btn" id="clear-history-btn">مسح السجل</button>
+      </div>
+      <div id="history-list" class="history-list"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>سَنَد AI © 2026 — منصة توعية وتحليل للأمن السيبراني</p>
+      <p class="footer-note">التحليل استرشادي وتقديري ولا يضمن الأمان بنسبة 100%؛ تحقق دائماً عبر القنوات الرسمية قبل أي إجراء مالي.</p>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
